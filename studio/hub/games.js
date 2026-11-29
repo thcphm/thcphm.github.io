@@ -1,6 +1,6 @@
 /* Danh sách game trên gaming hub của trang Studio.
    Thêm game: chép một khối { ... } bên dưới, đổi nội dung, rồi đặt ảnh vào thư mục studio/hub/.
-   - id:    tên ngắn, không dấu, không khoảng trắng (dùng làm địa chỉ #id)
+   - id:    tên ngắn, không dấu, không khoảng trắng; link mở thẳng game: /studio/#game-<id>
    - title: tên game (giữ nguyên, không dịch)
    - kind:  dòng nhỏ phía trên tên game, tiếng Việt và tiếng Anh
    - blurb: một hai câu giới thiệu, tiếng Việt và tiếng Anh
@@ -57,9 +57,9 @@ window.STUDIO_GAMES = [
       vi: "Một câu chuyện xoay quanh một tấm vé. Bản web đang được làm lại.",
       en: "A story built around a single ticket. The web version is being rebuilt.",
     },
-    bg: null,
-    card: null,
-    tint: "#3a2a1f",
+    bg: "/studio/hub/the-ticket.webp",
+    card: "/studio/hub/the-ticket-card.webp",
+    pixel: true,
     play: null,
     status: { vi: "Sắp có bản web", en: "Web version coming" },
   },

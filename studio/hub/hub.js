@@ -27,7 +27,13 @@
 
   let order = games.map((_, i) => i);
   let busy = false;
-  const start = games.findIndex((g) => "#" + g.id === location.hash);
+  // Deep link: #game-<id> opens that game in the hub. A bare #<id> also works when no section on the
+  // page already uses that id (#serene-isle, #the-one and #the-ticket point to sections further down).
+  const hash = decodeURIComponent(location.hash.slice(1));
+  const start = games.findIndex(
+    (g) => hash === "game-" + g.id || (hash === g.id && !document.getElementById(g.id)),
+  );
+  if (hash.startsWith("game-") && start >= 0) hub.scrollIntoView();
   if (start > 0) order = order.slice(start).concat(order.slice(0, start));
 
   // Cards: one per game, positioned by slot. The current game's card is hidden.
