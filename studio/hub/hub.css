@@ -1,0 +1,408 @@
+/* Gaming hub on /studio/: a full-screen backdrop of the current game, its title on the left,
+   the next games as portrait cards bottom-right. Every few seconds the first card opens into
+   the new backdrop (FLIP), modelled on the "Timed Card Opening" reel. */
+.hub {
+  --hub-ease: cubic-bezier(0.65, 0, 0.35, 1);
+  --hub-arrive: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --card-w: clamp(8.5rem, 11vw, 11.5rem);
+  --card-h: calc(var(--card-w) * 1.5);
+  --card-gap: clamp(0.75rem, 1.2vw, 1.25rem);
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  min-height: 100svh;
+  overflow: hidden;
+  background: #15140f;
+  color: #f7f5ee;
+}
+.hub-stage,
+.hub-stage .hub-bg {
+  position: absolute;
+  inset: 0;
+}
+.hub-stage {
+  z-index: -2;
+}
+.hub-bg {
+  background-size: cover;
+  background-position: center;
+  background-color: var(--tint, #15140f);
+}
+.hub-bg.is-pixel,
+.hub-card-art.is-pixel {
+  image-rendering: pixelated;
+}
+/* Readability: a plain dark falloff behind the text and the cards, not a glow. */
+.hub::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgb(12 11 9 / 0.86) 0%, rgb(12 11 9 / 0.6) 36%, rgb(12 11 9 / 0) 66%),
+    linear-gradient(0deg, rgb(12 11 9 / 0.72) 0%, rgb(12 11 9 / 0) 42%);
+}
+.hub-inner {
+  position: relative;
+  min-height: inherit;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  padding: clamp(6.5rem, 14vh, 9rem) var(--inset) clamp(1.5rem, 4vh, 2.75rem);
+}
+.hub-copy {
+  align-self: center;
+  max-width: min(36rem, 46vw);
+}
+.hub-kind {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 0 0.9rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #ece9dd;
+}
+.hub-kind::before {
+  content: "";
+  width: 2.25rem;
+  height: 2px;
+  background: currentColor;
+  flex: none;
+}
+.hub-title {
+  margin: 0;
+  font-size: clamp(3rem, 7.4vw, 7.5rem);
+  line-height: 0.95;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.hub-blurb {
+  margin: 1.2rem 0 1.6rem;
+  max-width: 34ch;
+  font-size: clamp(1rem, 1.2vw, 1.15rem);
+  line-height: 1.55;
+  color: #e9e6da;
+}
+.hub-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+}
+.hub-play {
+  min-height: 3rem;
+  padding: 0.75rem 1.5rem;
+  border: 0;
+  border-radius: 3rem;
+  background: #f7f5ee;
+  color: #1b1a14;
+  font: 600 1rem/1 var(--sans);
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s var(--hub-arrive);
+}
+.hub-play:hover,
+.hub-play:focus-visible {
+  background: #fff;
+  transform: translateY(-1px);
+}
+.hub-status {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3rem;
+  padding: 0 1.25rem;
+  border: 1px solid rgb(247 245 238 / 0.5);
+  border-radius: 3rem;
+  font-size: 0.95rem;
+  color: #ece9dd;
+}
+.hub-copy .is-in {
+  animation: hub-line-in 0.6s var(--hub-arrive) both;
+  animation-delay: calc(var(--i, 0) * 75ms);
+}
+.hub-copy.is-out > * {
+  animation: hub-line-out 0.28s var(--hub-ease) both;
+}
+@keyframes hub-line-in {
+  from {
+    opacity: 0;
+    transform: translateY(1.1rem);
+  }
+}
+@keyframes hub-line-out {
+  to {
+    opacity: 0;
+    transform: translateY(-0.7rem);
+  }
+}
+
+/* Next games */
+.hub-cards {
+  position: absolute;
+  right: 0;
+  bottom: clamp(6rem, 13vh, 8rem);
+  left: calc(50% + 2rem);
+  height: var(--card-h);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hub-card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--card-w);
+  height: var(--card-h);
+  transform: translateX(calc(var(--slot) * (var(--card-w) + var(--card-gap))));
+}
+/* Cards slide only after the first layout, so they do not fly in from the left on load. */
+.hub.is-live .hub-card {
+  transition:
+    transform 0.6s var(--hub-ease),
+    opacity 0.45s ease;
+  transition-delay: calc(var(--slot) * 60ms);
+}
+.hub-card[hidden] {
+  display: block;
+  visibility: hidden;
+  opacity: 0;
+}
+.hub-card button {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0.9rem;
+  overflow: hidden;
+  background: var(--tint, #2a2822);
+  color: #f7f5ee;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 1.25rem 2.5rem rgb(0 0 0 / 0.35);
+}
+.hub-card-art {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  transition: transform 0.5s var(--hub-arrive);
+}
+.hub-card button:hover .hub-card-art,
+.hub-card button:focus-visible .hub-card-art {
+  transform: scale(1.04);
+}
+.hub-card button:focus-visible {
+  outline: 2px solid #f7f5ee;
+  outline-offset: 3px;
+}
+.hub-card-text {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 2.5rem 0.85rem 0.85rem;
+  background: linear-gradient(0deg, rgb(10 9 7 / 0.82), rgb(10 9 7 / 0));
+}
+.hub-card-text small {
+  display: block;
+  font-size: 0.72rem;
+  line-height: 1.3;
+  color: #dcd8ca;
+}
+.hub-card-text strong {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 1.05rem;
+  line-height: 1.15;
+  font-weight: 650;
+  text-transform: uppercase;
+}
+
+/* Controls: arrows, timer bar, slide number */
+.hub-controls {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.75rem, 1.6vw, 1.5rem);
+}
+.hub-arrow {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border: 1px solid rgb(247 245 238 / 0.55);
+  border-radius: 50%;
+  background: transparent;
+  color: #f7f5ee;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.hub-arrow:hover,
+.hub-arrow:focus-visible {
+  background: #f7f5ee;
+  color: #1b1a14;
+}
+.hub-arrow svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+.hub-progress {
+  flex: 1;
+  max-width: 34rem;
+  height: 2px;
+  background: rgb(247 245 238 / 0.25);
+  overflow: hidden;
+}
+.hub-progress i {
+  display: block;
+  height: 100%;
+  background: #f7f5ee;
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+}
+.hub-progress i.is-running {
+  animation: hub-timer var(--hub-interval, 6s) linear both;
+}
+.hub.is-paused .hub-progress i.is-running {
+  animation-play-state: paused;
+}
+@keyframes hub-timer {
+  to {
+    transform: scaleX(1);
+  }
+}
+.hub-count {
+  margin: 0;
+  font-size: clamp(2rem, 3.6vw, 3.25rem);
+  line-height: 1;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.hub-count span {
+  font-size: 0.4em;
+  font-weight: 400;
+  color: #d8d4c6;
+}
+
+/* The card that opens into the new backdrop */
+.hub-flip {
+  position: fixed;
+  z-index: 3;
+  background-size: cover;
+  background-position: center;
+  background-color: var(--tint, #2a2822);
+  border-radius: 0.9rem;
+  pointer-events: none;
+  will-change: transform, border-radius;
+}
+
+/* Play a game without leaving the hub */
+.hub-player {
+  width: 100vw;
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #0d0c09;
+  color: #f7f5ee;
+}
+.hub-player::backdrop {
+  background: #0d0c09;
+}
+.hub-player[open] {
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+.hub-player-bar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.6rem clamp(0.75rem, 2vw, 1.25rem);
+  border-bottom: 1px solid rgb(247 245 238 / 0.14);
+}
+.hub-player-bar strong {
+  margin-right: auto;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.hub-player-bar a,
+.hub-player-bar button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0 1rem;
+  border: 1px solid rgb(247 245 238 / 0.4);
+  border-radius: 2rem;
+  background: transparent;
+  color: inherit;
+  font: 500 0.9rem/1 var(--sans);
+  cursor: pointer;
+}
+.hub-player-bar button {
+  background: #f7f5ee;
+  color: #1b1a14;
+  border-color: transparent;
+}
+.hub-player iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #000;
+}
+
+@media (max-width: 700px) {
+  .hub {
+    --card-w: 7.25rem;
+  }
+  .hub::before {
+    background:
+      linear-gradient(180deg, rgb(12 11 9 / 0.7) 0%, rgb(12 11 9 / 0.35) 45%, rgb(12 11 9 / 0.75) 100%);
+  }
+  .hub-inner {
+    padding-top: 6rem;
+    grid-template-rows: auto 1fr auto;
+  }
+  .hub-copy {
+    align-self: start;
+    max-width: none;
+  }
+  .hub-title {
+    font-size: clamp(2.6rem, 13vw, 3.6rem);
+  }
+  .hub-blurb {
+    margin: 0.9rem 0 1.25rem;
+  }
+  .hub-cards {
+    position: relative;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    align-self: end;
+    margin: 1.75rem 0 1.25rem;
+  }
+  .hub-progress {
+    max-width: none;
+  }
+  .hub-arrow {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+  .hub-player-bar a {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hub-card,
+  .hub-card-art,
+  .hub-play {
+    transition: none;
+  }
+  .hub-copy .is-in,
+  .hub-copy.is-out > * {
+    animation: none;
+  }
+}
