@@ -1189,6 +1189,57 @@ details[open] > summary > .expand-mark::after {
   line-height: 1.6;
   margin: 1.4rem 0;
 }
+/* MY NOTES: ảnh ứng dụng và danh sách tải về */
+.app-shot {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0.6rem;
+  margin-bottom: clamp(1.5rem, 3vw, 2.4rem);
+}
+.download-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+.download-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+  padding: 1.1rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.dl-name {
+  font-size: clamp(1.06rem, 1.5vw, 1.4rem);
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+}
+.dl-meta {
+  margin-top: 0.3rem;
+  color: var(--quiet);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  max-width: 44ch;
+}
+.download-list .pill {
+  flex: none;
+}
+.dl-status {
+  flex: none;
+  color: var(--quiet);
+  font-size: 0.9rem;
+}
+.dl-off .dl-name {
+  color: var(--quiet);
+}
+@media (max-width: 560px) {
+  .download-list li {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
 .case-band {
   padding-block: clamp(3rem, 6vw, 6rem);
   background: var(--paper);
