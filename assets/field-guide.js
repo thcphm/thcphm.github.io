@@ -189,8 +189,20 @@
   }
   // Preferred: the landscape lives in a worker and draws on an OffscreenCanvas. Loading Three.js,
   // building the world and rendering each scroll frame then never block the page.
+  // Same guard as the workshop: a worker start that crashed this tab is not tried again in this session.
+  const CRASH_MARK = "tp-field-worker";
+  const markCrash = function (value) {
+    try {
+      if (value) sessionStorage.setItem(CRASH_MARK, value);
+      else sessionStorage.removeItem(CRASH_MARK);
+    } catch (_) {}
+  };
+  let crashedBefore = false;
+  try {
+    crashedBefore = sessionStorage.getItem(CRASH_MARK) === "starting";
+  } catch (_) {}
   let worldWorker = null,
-    workerFailed = false,
+    workerFailed = crashedBefore,
     jobSeq = 0,
     lastJob = "";
   const canWork = () =>
@@ -251,11 +263,13 @@
     };
     try {
       const surface = canvas.transferControlToOffscreen();
+      markCrash("starting");
       worldWorker = new Worker("/assets/field-worker.js?v=3", { type: "module" });
       worldWorker.onerror = fail;
       worldWorker.onmessage = function (event) {
         const message = event.data;
         if (message.type === "ready") {
+          markCrash(null);
           if (settled) return;
           settled = true;
           const proxy = {

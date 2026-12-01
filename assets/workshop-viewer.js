@@ -142,7 +142,25 @@
   const pose = () => ({ room, yaw: angle * radians, pitch, zoom });
   const ratioFor = (width) => Math.min(window.devicePixelRatio || 1, 1.5, 1600 / width);
   const lowPower = () => Boolean(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
-  let workerBroken = false;
+  // If a worker start ever takes the whole tab down, the mark below survives the crash in this tab's
+  // session storage, and the next load draws on the page instead of crashing again.
+  const CRASH_MARK = "tp-workshop-worker";
+  const session = {
+    get(key) {
+      try {
+        return sessionStorage.getItem(key);
+      } catch (_) {
+        return null;
+      }
+    },
+    set(key, value) {
+      try {
+        if (value === null) sessionStorage.removeItem(key);
+        else sessionStorage.setItem(key, value);
+      } catch (_) {}
+    },
+  };
+  let workerBroken = session.get(CRASH_MARK) === "starting";
   const canWork = () =>
     !workerBroken &&
     typeof Worker === "function" &&
@@ -201,11 +219,13 @@
       };
       try {
         const surface = canvas.transferControlToOffscreen();
-        worker = new Worker("/assets/workshop/workshop-worker.js?v=7");
+        session.set(CRASH_MARK, "starting");
+        worker = new Worker("/assets/workshop/workshop-worker.js?v=8");
         worker.onerror = fail;
         worker.onmessage = function (event) {
           const message = event.data;
           if (message.type === "ready") {
+            session.set(CRASH_MARK, null);
             points = message.points;
             settled = true;
             resolve(api);
@@ -231,7 +251,7 @@
   }
   // Fallback engine, on the page itself. The scene is built in short slices so input stays responsive.
   async function pageEngine(canvas, width, height, relaxed) {
-    const module = await import("/assets/workshop/workshop.js?v=7");
+    const module = await import("/assets/workshop/workshop.js?v=8");
     const pause = () =>
       new Promise(function (next) {
         if (relaxed && !active() && "requestIdleCallback" in window) requestIdleCallback(() => next(), { timeout: 250 });
