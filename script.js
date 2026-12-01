@@ -50,7 +50,7 @@
   var themeBtn = document.getElementById("theme-toggle");
   function syncThemeBtn() {
     if (!themeBtn) return;
-    themeBtn.setAttribute("aria-pressed", root.getAttribute("data-theme") === "dark" ? "true" : "false");
+    themeBtn.setAttribute("aria-checked", root.getAttribute("data-theme") === "dark" ? "true" : "false");
   }
   if (themeBtn) {
     themeBtn.addEventListener("click", function () {
