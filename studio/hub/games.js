@@ -46,8 +46,7 @@ window.STUDIO_GAMES = [
     bg: "/studio/hub/the-one.webp",
     card: "/studio/hub/the-one-card.webp",
     pixel: true,
-    play: null,
-    status: { vi: "Sắp có bản web", en: "Web version coming" },
+    play: "/the-one/",
   },
   {
     id: "the-ticket",
