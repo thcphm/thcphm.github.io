@@ -8,6 +8,7 @@
    - card:  ảnh thẻ dọc, nên 480x720, định dạng .webp (bỏ trống thì dùng ảnh nền)
    - play:  đường dẫn chơi trên web; để null nếu chưa có bản web
    - status: nhãn trạng thái khi chưa chơi được (ví dụ "Sắp có bản web")
+   - locked: true nếu game cần mã mới chơi được (thẻ hiện "Đang khoá")
    - pixel: true nếu ảnh là pixel art (giữ nét khi phóng to)
    - tint:  màu nền khi chưa có ảnh */
 window.STUDIO_GAMES = [
@@ -47,6 +48,7 @@ window.STUDIO_GAMES = [
     card: "/studio/hub/the-one-card.webp",
     pixel: true,
     play: "/the-one/",
+    locked: true,
   },
   {
     id: "the-ticket",

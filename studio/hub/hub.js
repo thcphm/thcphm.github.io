@@ -60,9 +60,16 @@
     hub.setAttribute("aria-label", g.title);
   }
   function renderCopy(g, animate) {
-    const action = g.play
-      ? `<button type="button" class="hub-play">${both({ vi: "Chơi ngay", en: "Play now" })}</button>`
-      : `<span class="hub-status">${both(g.status || { vi: "Sắp ra mắt", en: "Coming soon" })}</span>`;
+    // A locked game opens on its own code screen, so the button only says a code is needed.
+    const lockIcon =
+      '<svg class="hub-lock" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/>' +
+      '<path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none"/></svg>';
+    const action = !g.play
+      ? `<span class="hub-status">${both(g.status || { vi: "Sắp ra mắt", en: "Coming soon" })}</span>`
+      : g.locked
+        ? `<span class="hub-status">${lockIcon}${both({ vi: "Đang khoá", en: "Locked" })}</span>` +
+          `<button type="button" class="hub-play">${both({ vi: "Nhập mã để chơi", en: "Enter code to play" })}</button>`
+        : `<button type="button" class="hub-play">${both({ vi: "Chơi ngay", en: "Play now" })}</button>`;
     copy.classList.remove("is-out");
     copy.innerHTML =
       `<p class="hub-kind">${both(g.kind)}</p>` +
